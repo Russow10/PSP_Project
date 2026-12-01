@@ -1,0 +1,17 @@
+{
+  "raw_sha256": "d779e3c5c10bfd2ef060ada0dcc3b22b98ce8f7b9dd5d686399fc6b9ce3fe749",
+  "n_price_days": 4905,
+  "n_valid_returns": 4904,
+  "split_index": 3432,
+  "train_start": "2006-04-04",
+  "train_end": "2020-04-13",
+  "test_start": "2020-04-15",
+  "test_end": "2026-03-30",
+  "primary_barrier_pct": 0.05,
+  "primary_horizon_days": 20,
+  "mc_paths_primary": 10000,
+  "mc_paths_robustness": 20000,
+  "primary_seed": 42,
+  "secondary_seed": 2026,
+  "hac_lags_primary": 19
+}

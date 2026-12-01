@@ -1,0 +1,3 @@
+segment,observations,first_return_date,last_return_date
+train,3432,2006-04-04,2020-04-13
+test,1472,2020-04-15,2026-03-30

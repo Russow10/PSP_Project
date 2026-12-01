@@ -1,0 +1,15 @@
+Evaluation Metric / Hypothesis Test,Out-of-Sample Result
+Eligible Test Forecast Origins (n),"1,452"
+Realised 5% Crossing Frequency,12.12%
+GBM Baseline Brier Score,0.152315
+Two-State HMM Brier Score,0.114278
+GBM Clipped Log Loss (eps=1e-6),0.491265
+HMM Clipped Log Loss (eps=1e-6),0.386636
+Mean Paired Loss Diff d_bar (HMM - GBM),-0.038037
+Newey-West HAC Std Error (19 lags),0.009338
+Diebold-Mariano HAC t-Statistic,-4.0732
+One-Sided p-Value (H1: E[d_t] < 0),0.0000
+95% HAC Confidence Interval for E[d_t],"[-0.056340, -0.019734]"
+Block Bootstrap (L=20) One-Sided p / 95% CI,"p = 0.0000 | [-0.058227, -0.022613]"
+Block Bootstrap (L=40) One-Sided p / 95% CI,"p = 0.0000 | [-0.062009, -0.020446]"
+"Mean Monte Carlo SE (GBM / HMM, N=10k)",0.00472 / 0.00364

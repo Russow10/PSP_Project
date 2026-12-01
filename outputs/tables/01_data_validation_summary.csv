@@ -1,0 +1,13 @@
+Validation Criterion,Verified Value
+Source Formula,"=GOOGLEFINANCE(""INDEXNSE:NIFTY_50"", ""all"", DATE(2006,4,1), DATE(2026,3,31), ""DAILY"")"
+Raw SHA-256 Digest,d779e3c5c10bfd2e...
+Valid Trading Days (Prices),"4,905 (2006-04-03 to 2026-03-30)"
+Date Parse Failures / Duplicates,0 / 0
+Originally Sorted Ascending,True
+Missing / Non-Positive Prices,0 / 0
+OHLC Inequality Violations,0
+Volume Column Treatment,Not present
+Valid Log Returns,"4,904 (2006-04-04 to 2026-03-30)"
+Training Sample (70.0%),"3,432 obs | 2006-04-04 to 2020-04-13"
+Testing Sample (30.0%),"1,472 obs | 2020-04-15 to 2026-03-30"
+Eligible Test Origins (H = 20),"1,452 origins (final 20 days reserved for realized path)"

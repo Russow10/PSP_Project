@@ -1,0 +1,14 @@
+# Core dependencies for the NIFTY 50 stochastic-process project
+numpy
+pandas
+matplotlib
+scipy
+statsmodels
+scikit-learn
+jupyter
+ipykernel
+
+# Optional: Hidden Markov Model package.
+# Install separately when we reach regime modelling, because Windows/Python 3.14
+# may require a compatible wheel or a C/C++ build toolchain.
+# hmmlearn

@@ -1,0 +1,4 @@
+Sample,Jarque-Bera Stat,JB p-Value,"Ljung-Box(r^2, lag 5)",LB(5) p-Value,"Ljung-Box(r^2, lag 20)",LB(20) p-Value,ARCH-LM(10) Stat,ARCH-LM p-Value
+Full Sample,30611.7,0.00e+00,934.96,7.21e-200,2447.61,0.00e+00,697.26,2.43e-143
+Train (70%),18433.62,0.00e+00,635.79,3.73e-135,1602.76,0.00e+00,488.67,1.16e-98
+Test (30%),1053.45,1.77e-229,113.01,9.45e-23,240.16,1.09e-39,135.08,4.29e-24

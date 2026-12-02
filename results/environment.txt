@@ -1,0 +1,13 @@
+Snapshot Timestamp : 2026-12-02T15:46:35
+Platform           : Windows-11-10.0.26200-SP0
+Python Executable  : c:\Program Files\Python314\python.exe
+Python Version     : 3.14.10
+
+Installed Packages:
+  - numpy         : 2.5.5
+  - pandas        : 3.1.1
+  - scipy         : 1.18.1
+  - statsmodels   : 0.15.0
+  - matplotlib    : 3.11.2
+  - tqdm          : 4.70.1
+  - IPython       : 9.19.1

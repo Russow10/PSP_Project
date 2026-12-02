@@ -1,0 +1,6 @@
+GBM Parameter,Training Estimate
+Training Observations,"3,432"
+Mean Daily Log Return (m_d),0.0277%
+"Daily Std Dev — Sample (ddof=1, used)",1.4607%
+Daily Std Dev — MLE (ddof=0),1.4605%
+Annualized Volatility (252d),23.19%

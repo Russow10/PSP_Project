@@ -1,6 +1,13 @@
 {
   "raw_csv_name": "nifty50.csv",
   "raw_sha256": "d779e3c5c10bfd2ef060ada0dcc3b22b98ce8f7b9dd5d686399fc6b9ce3fe749",
+  "required_columns": [
+    "Date",
+    "Open",
+    "High",
+    "Low",
+    "Close"
+  ],
   "n_price_days": 4905,
   "first_price_date": "2006-04-03",
   "last_price_date": "2026-03-30",

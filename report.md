@@ -1,7 +1,7 @@
 # Markov-Switching Return Dynamics and Downside First-Passage Risk in the NIFTY 50: A Comparison with Geometric Brownian Motion (GBM)
 
 **M.Tech Microproject | Probability & Stochastic Processes**  
-*Auto-generated directly from verified artifacts in `results/` via `08_Final_Project_Summary_and_Report.ipynb`.*
+*Generated dynamically from verified artifacts in `models/` and `results/` via `08_Final_Project_Summary_and_Report.ipynb`.*
 
 ---
 
@@ -20,10 +20,11 @@ This study is strictly a disciplined probabilistic model-comparison exercise—n
 
 Let $S_t$ denote the NIFTY 50 daily closing level on trading day $t$, with daily close-to-close log return $r_t = \ln(S_t / S_{t-1})$.
 
-* **GBM Baseline:** $r_t = m_d + s_d \varepsilon_t$, $\varepsilon_t \overset{\text{i.i.d.}}{\sim} \mathcal{N}(0, 1)$, with multi-step close $S_{t+h} = S_t \exp(\sum_{k=1}^h r_{t+k})$.
+* **GBM Baseline:** $r_t = m_d + s_d \varepsilon_t$, $\varepsilon_t \overset{\text{i.i.d.}}{\sim} \mathcal{N}(0, 1)$, with multi-step close $S_{t+h} = S_t \exp\left(\sum_{k=1}^{h} r_{t+k}\right)$.
 * **Two-State Gaussian HMM:** A latent state $Z_t \in \{1, 2\}$ follows a first-order homogeneous Markov chain with transition matrix $P = [p_{ij}]$ and state-conditional Gaussian emissions $r_t \mid (Z_t = j) \sim \mathcal{N}(m_j, s_j^2)$. Expected sojourn time in state $i$ is $1 / (1 - p_{ii})$ trading days.
-* **Downside First-Passage Event:** At forecast origin $t$ (after close $S_t$), define barrier $B_t = 0.95\,S_t$ and horizon $H = 20$ trading days:
-  $$Y_t = \mathbb{1}\!\left\{\min\left(S_{t+1}, \dots, S_{t+20}\right) \le 0.95\,S_t\right\}$$
+* **Downside First-Passage Event:** At forecast origin $t$ (after close $S_t$), define barrier $B_t = 0.95\, S_t$ and horizon $H = 20$ trading days:
+
+$$Y_t = \mathbb{1}\{\min(S_{t+1}, \dots, S_{t+20}) \le 0.95\, S_t\}$$
 
 ---
 
@@ -72,7 +73,7 @@ Let $S_t$ denote the NIFTY 50 daily closing level on trading day $t$, with daily
 
 ## 4. Model Specification & Training-Only Estimation
 
-Both models were estimated **strictly on the first 70% of valid returns** (`2006-04-04` to `2020-04-13`, $n = 3,432$).
+Both models were estimated **strictly on the first 70% of valid returns** (`2006-04-04` to `2020-04-13`, $n = 3,432$) and frozen inside `models/`.
 
 ### 4.1 GBM Baseline Estimates
 
@@ -102,7 +103,7 @@ The two-state HMM was fitted via custom scaled log-space Baum–Welch EM from `1
 ## 5. Simulation & Leakage-Safe Out-of-Sample Design
 
 * **Zero Look-Ahead:** Out-of-sample regime probabilities $P(Z_t = j \mid r_1, \dots, r_t)$ are updated strictly via causal forward filtering with frozen training weights (no full-sample smoothing and no test-period refitting).
-* **Fair Comparison:** Both models share identical forecast origins (`1,452` origins for $H=20$), starting closes $S_t$, barrier $0.95\,S_t$, realised outcomes $Y_t$, simulation count ($N = 10,000$, `seed = 42`), and a stability check ($N = 20,000$, `seed = 2026`).
+* **Fair Comparison:** Both models share identical forecast origins (`1,452` origins for $H=20$), starting closes $S_t$, barrier $0.95\, S_t$, realised outcomes $Y_t$, simulation count ($N = 10,000$, `seed = 42`), and a stability check ($N = 20,000$, `seed = 2026`).
 * **Dependence-Aware Inference:** Because daily 20-day horizons overlap by 19 trading days, paired Brier loss differentials $d_t = (p_{\text{HMM},t} - Y_t)^2 - (p_{\text{GBM},t} - Y_t)^2$ are tested under $H_0: \mathbb{E}[d_t] \ge 0$ vs. $H_1: \mathbb{E}[d_t] < 0$ ($\alpha = 5\%$) using Newey–West HAC standard errors (`19` lags) and null-centered moving-block bootstrap ($L = 20, 40$).
 
 ---
@@ -145,12 +146,13 @@ The two-state HMM was fitted via custom scaled log-space Baum–Welch EM from `1
 | Horizon 10d (b=5%) | 1,462 | 9 | 6.36% | 0.07439 | 0.065513 | -0.008878 | -2.303 | 0.0107 |
 | Horizon 40d (b=5%) | 1,432 | 39 | 21.58% | 0.2384 | 0.181745 | -0.056655 | -3.369 | 0.0004 |
 
-### 6.5 Prospective Unseen Holdout (Post-`2026-03-30`)
+### 6.4 Prospective Unseen Holdout (Post-`2026-03-30`)
 
-To test generalization beyond the primary 70/30 test window without any parameter refitting, both frozen models were evaluated on unseen post-cutoff data bridged seamlessly from the final filtered state vector on `2026-03-30`:
+To test generalization beyond the primary 70/30 test window without any parameter refitting, both frozen models in `models/` were evaluated on unseen post-cutoff data bridged seamlessly from the final filtered state vector on `2026-03-30`:
 
 | Prospective Metric | Unseen Holdout Result |
 | --- | --- |
+| Prospective Source File | data.csv |
 | Prospective Window | 2026-04-01 to 2026-10-30 |
 | Eligible Prospective Origins (n) | 125 |
 | Realised 5% Crossing Frequency | 9.60% |
@@ -164,10 +166,9 @@ To test generalization beyond the primary 70/30 test window without any paramete
 | Diebold-Mariano HAC t-Statistic | -1.2957 |
 | One-Sided p-Value (H1: E[d_t] < 0) | 0.0987 |
 | 95% HAC Confidence Interval | [-0.096465, 0.019681] |
-| Prospective Verdict | Two-State HMM achieves lower Brier loss in-sample on the prospective holdout, but the difference is not statistically significant at 5%. |
+| Prospective Verdict | Two-State HMM achieves lower out-of-sample Brier loss on the prospective holdout, though the difference is not statistically significant at 5%. |
 
-![Prospective Holdout Comparison](figures/fig08_prospective_2026_comparison.png)
-
+![Prospective Holdout Comparison](figures/fig08_prospective_comparison.png)
 
 ---
 
@@ -176,10 +177,10 @@ To test generalization beyond the primary 70/30 test window without any paramete
 ### 7.1 Interpretation of Findings
 * **Primary Outcome:** Across `1,452` out-of-sample test origins (realised 5% crossing frequency `12.12%`), the two-state Gaussian HMM achieves a Brier Score of **`0.114392`** versus **`0.152271`** for GBM—a **`24.88%`** reduction in Brier loss ($\bar{d} = -0.037879$, HAC $t = -4.0488$, one-sided $p = 0.0000$), corroborated by both null-centered block bootstraps and the 20,000-path / secondary-seed check.
 * **Why HMM Outperforms GBM Here:** Annualized volatility fell from **`23.19%`** in the training window (which includes the 2008 Global Financial Crisis and March 2020 COVID shock) to **`15.10%`** in the test window. Constant-volatility GBM bakes that crisis-elevated training variance into every test day, systematically overpredicting downside risk during tranquil markets, whereas causal HMM filtering adapts into the lower-volatility regime during calm stretches while elevating crossing risk during stressed episodes.
-* **Extreme-Tail Caveat:** At the `10%` downside barrier, crossings are extremely rare and Gaussian emissions in both models struggle to differentiate extreme tails—highlighting why sensitivity checks must be reported transparently without cherry-picking.
+* **Extreme-Tail Caveat:** At the `10%` downside barrier, crossings are extremely rare and Gaussian emissions in both models struggle to differentiate extreme tails—highlighting why sensitivity checks must be reported transparently without selective reporting.
 
 ### 7.2 Limitations
-1. **Data provenance:** Daily prices come from Google Sheets (`GOOGLEFINANCE`), not an official exchange feed; source revisions or minor discrepancies should be verified via spot checks.
+1. **Data provenance:** Daily prices come from Google Sheets (`GOOGLEFINANCE`), not a direct exchange feed; minor historical revisions should be acknowledged.
 2. **Model simplification:** A two-state Gaussian HMM cannot fully capture asymmetric leverage effects, power-law tail events, or structural breaks; because both means and variances switch across states, improvements reflect joint return-distribution switching rather than volatility switching alone.
 3. **Parameter uncertainty:** Monte Carlo paths condition on point estimates of training parameters rather than propagating full parameter estimation uncertainty.
 4. **Scope boundary:** Findings are specific to the NIFTY 50, sample period, chronological cutoff, barrier, and horizon; they do not imply guaranteed crash prediction or profitable trading signals.

@@ -128,12 +128,13 @@ st.caption(
     "and **Geometric Brownian Motion (GBM)** using strict causal forward filtering."
 )
 
-tab1, tab2, tab3, tab4 = st.tabs(
+tab1, tab2, tab3, tab4, tab5 = st.tabs(
     [
         "🎯 Live Forecast Studio",
         "📊 Model Comparison & Backtest",
         "📈 Interactive Graph Gallery",
         "🧭 Visual Project Explainer",
+        "ℹ️ About",
     ]
 )
 
@@ -491,3 +492,98 @@ with tab4:
         )
         apply_adaptive_layout(fig_tm, title="Fitted Markov Transition Matrix P", height=320)
         st.plotly_chart(fig_tm, use_container_width=True, theme="streamlit")
+
+
+# ===========================================================================
+# TAB 5: About
+# ===========================================================================
+with tab5:
+    st.subheader("About — Subject, Project & Repository")
+
+    # GitHub Repo Banner with theme-adaptive inline SVG GitHub logo
+    st.markdown(
+        """
+        <div style="
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+            background-color: var(--secondary-background-color);
+            border: 1px solid rgba(148, 163, 184, 0.28);
+            border-radius: 12px;
+            padding: 18px 22px;
+            margin-bottom: 1.2rem;
+        ">
+            <div style="display: flex; align-items: center; gap: 16px;">
+                <svg height="44" width="44" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                    <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38
+                    0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01
+                    1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95
+                    0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68
+                    0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15
+                    0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013
+                    8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
+                </svg>
+                <div>
+                    <div style="font-size: 1.15rem; font-weight: 700;">Russow10 / PSP_Project</div>
+                    <div style="opacity: 0.8; font-size: 0.92rem;">
+                        Full 8-notebook reproducible research pipeline, frozen JSON weights, 300-DPI figures &amp; report.md
+                    </div>
+                </div>
+            </div>
+            <a href="https://github.com/Russow10/PSP_Project" target="_blank" style="
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                background-color: #38BDF8;
+                color: #0F172A;
+                font-weight: 700;
+                text-decoration: none;
+                padding: 9px 18px;
+                border-radius: 8px;
+                font-size: 0.92rem;
+            ">
+                View on GitHub &rarr;
+            </a>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    a1, a2 = st.columns(2)
+
+    with a1:
+        st.markdown(
+            """
+            #### About the Subject
+            **Probability & Stochastic Processes (M.Tech Coursework)**
+
+            This project applies core theoretical concepts from Probability & Stochastic Processes to real-world
+            financial time series:
+            * **Brownian Motion & Diffusion (GBM):** Modeling continuous-time price evolution via independent Gaussian log-return increments.
+            * **Discrete-Time Markov Chains:** Characterizing persistent market regimes through transition probabilities $P = [p_{ij}]$ and expected sojourn times $1 / (1 - p_{ii})$.
+            * **Hidden Markov Models (HMM) & Filtering:** Estimating latent states via scaled log-space Baum–Welch EM and updating beliefs sequentially via causal forward recursion $P(Z_t = j \mid r_1, \dots, r_t)$.
+            * **First-Passage Time Risk:** Evaluating the stopping-time probability that a stochastic price trajectory crosses a downside barrier within a fixed horizon.
+            """
+        )
+
+    with a2:
+        st.markdown(
+            """
+            #### About the Project
+            **NIFTY 50 Markov-Switching Return Dynamics & Downside First-Passage Risk**
+
+            * **Research Question:** Does a two-state Gaussian HMM produce more accurate out-of-sample probabilities of a **5% downside closing-price barrier** being crossed within **20 trading days** than a GBM baseline?
+            * **Data & Split:** 20 years of daily NIFTY 50 returns (`2006–2026`, `4,904` log returns) under a strict chronological **70% train / 30% test** split with zero look-ahead leakage.
+            * **Key Result:** Reduced out-of-sample Brier loss by **24.88%** (`0.1144` vs. `0.1523`, Diebold–Mariano Newey–West HAC $t = -4.05$, $p < 0.0001$) and **26.70%** on an unseen prospective holdout (`Apr–Oct 2026`, $n = 125$).
+            * **Author:** **Hariharan C K** — M.Tech in Financial Engineering, *College of Engineering, Trivandrum (CET)* ([GitHub: @Russow10](https://github.com/Russow10)).
+            """
+        )
+
+    st.info(
+        "**Academic Scope Disclaimer:** This project is an empirical stochastic-model comparison for M.Tech coursework. "
+        "It does not constitute investment advice, trading signals, or guaranteed crash prediction."
+    )
+
+  

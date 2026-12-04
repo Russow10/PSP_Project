@@ -69,7 +69,7 @@ Full tables, stylized-facts tests, sensitivity grids, and embedded charts are av
 * **Chronological 70/30 Split:**
   * **Training (70%):** `2006-04-04` to `2020-04-13` (`3,432` observations) — used exclusively to estimate GBM and HMM parameters.
   * **Out-of-Sample Test (30%):** `2020-04-15` to `2026-03-30` (`1,472` observations; `1,452` eligible $H = 20$ forecast origins, reserving the final 20 days to observe complete paths).
-* **Validation & Preprocessing Rules:** Raw `data/nifty50.csv` is preserved read-only with its SHA-256 digest logged in `results/experiment_config.json`. Market-close timestamps (`15:30:00`) are normalized to calendar dates, weekends and market holidays are left unpadded, zero-only `Volume` columns are dropped, and OHLC consistency ($\text{High} \ge \max(\text{Open}, \text{Close})$, $\text{Low} \le \min(\text{Open}, \text{Close})$) is verified with zero violations.
+* **Validation & Preprocessing Rules:** Raw `data/nifty50.csv` is preserved read-only with its SHA-256 digest logged in `results/experiment_config.json`. Market-close timestamps (`15:30:00`) are normalized to calendar dates, weekends and market holidays are left unpadded, zero-only `Volume` columns are dropped, and OHLC consistency ($`\text{High} \ge \max(\text{Open}, \text{Close})`$, $`\text{Low} \le \min(\text{Open}, \text{Close})`$) is verified with zero violations.
 
 ### Prospective Unseen Holdout (`forecast_data/data.csv`)
 * **Coverage:** Unseen post-cutoff daily NIFTY 50 OHLC observations (`2026-04-01` to `2026-10-30`, `145` trading days, `125` eligible $H = 20$ origins).

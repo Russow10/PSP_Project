@@ -118,5 +118,5 @@ python -m streamlit run app/app.py
 
 ## 7. License & Academic Disclaimer
 
-* **License:** This project's code, notebooks, and web application are released under the **MIT License** — see the [LICENSE](https://www.google.com/search?q=LICENSE) file for full details. Historical market price CSVs sourced via `GOOGLEFINANCE` remain subject to their original provider terms.
+* **License:** This project's code, notebooks, and web application are released under the **MIT License** — see the [LICENSE] (LICENSE)file for full details. Historical market price CSVs sourced via `GOOGLEFINANCE` remain subject to their original provider terms.
 * **Disclaimer:** This repository is an academic stochastic-model comparison developed for M.Tech coursework in Probability & Stochastic Processes. It does **not** constitute financial advice, investment recommendations, or an automated trading strategy.

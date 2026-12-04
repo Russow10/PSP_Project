@@ -1,8 +1,9 @@
 """
 NIFTY 50 Markov-Switching First-Passage Risk — Interactive Streamlit Webapp.
 
+Dark-mode-first, theme-adaptive UI (looks crisp in both Dark and Light modes).
 Deploy directly on Streamlit Community Cloud or Hugging Face Spaces.
-Run locally: `streamlit run app.py`
+Run locally: `python -m streamlit run app/app.py`
 """
 from __future__ import annotations
 
@@ -15,10 +16,6 @@ from plotly.subplots import make_subplots
 import streamlit as st
 
 from engine import (
-    CRIMSON,
-    NAVY,
-    SLATE,
-    TEAL,
     build_markdown_summary,
     build_pdf_report,
     evaluate_prospective_series,
@@ -30,6 +27,13 @@ from engine import (
     validate_uploaded_csv,
 )
 
+# High-contrast palette designed to pop cleanly on BOTH dark and light themes
+C_HMM = "#38BDF8"      # Sky / Cobalt Blue (Primary HMM)
+C_GBM = "#94A3B8"      # Cool Silver-Slate (GBM Baseline)
+C_ALERT = "#F87171"    # Vibrant Coral Red (Downside Barrier / High-Vol)
+C_ACCENT = "#2DD4BF"   # Bright Emerald Teal (Split Cutoff / Realised Rate)
+C_GRID = "rgba(148, 163, 184, 0.20)"
+
 st.set_page_config(
     page_title="NIFTY 50 HMM vs. GBM — First-Passage Risk Lab",
     page_icon="📈",
@@ -37,21 +41,39 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# Clean academic styling
+# Theme-adaptive CSS using Streamlit's native CSS variables (works in Dark & Light modes)
 st.markdown(
     """
     <style>
-    .block-container { padding-top: 1.5rem; padding-bottom: 2rem; }
+    .block-container { padding-top: 1.5rem; padding-bottom: 2.2rem; }
     div[data-testid="stMetric"] {
-        background-color: #F8FAFC;
-        border: 1px solid #E2E8F0;
-        border-radius: 8px;
-        padding: 12px 16px;
+        background-color: var(--secondary-background-color);
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        border-radius: 10px;
+        padding: 14px 16px;
     }
     </style>
     """,
     unsafe_allow_html=True,
 )
+
+
+def apply_adaptive_layout(fig: go.Figure, title: str | None = None, height: int = 440, **extra) -> go.Figure:
+    """Style Plotly figures with transparent backgrounds so Dark & Light modes both shine."""
+    layout_kwargs = dict(
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        height=height,
+        margin=dict(l=50, r=25, t=55 if title else 30, b=45),
+        xaxis=dict(gridcolor=C_GRID, zerolinecolor=C_GRID),
+        yaxis=dict(gridcolor=C_GRID, zerolinecolor=C_GRID),
+        legend=dict(bgcolor="rgba(0,0,0,0)"),
+    )
+    if title:
+        layout_kwargs["title"] = dict(text=title, x=0.0, xanchor="left")
+    layout_kwargs.update(extra)
+    fig.update_layout(**layout_kwargs)
+    return fig
 
 
 @st.cache_data(show_spinner=False)
@@ -60,12 +82,17 @@ def get_project_data() -> dict:
     return load_artifacts(root)
 
 
+@st.cache_data(show_spinner=False)
+def get_cached_oos_png(oos_df: pd.DataFrame) -> bytes:
+    return render_oos_comparison_png(oos_df)
+
+
 try:
     data = get_project_data()
 except FileNotFoundError as exc:
     st.error(
         f"Could not find `models/inference_state.json` or `results/experiment_config.json` ({exc}). "
-        "Place `app.py` and `engine.py` inside your `PSP_Project` repository (or alongside `models/` and `results/`)."
+        "Place `app.py` and `engine.py` inside `PSP_Project/app/` (or alongside `models/` and `results/`)."
     )
     st.stop()
 
@@ -169,15 +196,15 @@ with tab1:
         delta_color="inverse",
     )
 
-    # Interactive Plotly Fan Chart
+    # Interactive Dark/Light-Adaptive Plotly Fan Chart
     fig_fan = go.Figure()
     fig_fan.add_trace(
         go.Scatter(
             x=np.concatenate([days, days[::-1]]),
             y=np.concatenate([g95, g05[::-1]]),
             fill="toself",
-            fillcolor="rgba(93, 109, 126, 0.16)",
-            line=dict(color="rgba(255,255,255,0)"),
+            fillcolor="rgba(148, 163, 184, 0.16)",
+            line=dict(color="rgba(0,0,0,0)"),
             name="GBM 5%–95% Band",
         )
     )
@@ -186,33 +213,33 @@ with tab1:
             x=np.concatenate([days, days[::-1]]),
             y=np.concatenate([h95, h05[::-1]]),
             fill="toself",
-            fillcolor="rgba(27, 54, 93, 0.20)",
-            line=dict(color="rgba(255,255,255,0)"),
+            fillcolor="rgba(56, 189, 248, 0.20)",
+            line=dict(color="rgba(0,0,0,0)"),
             name="HMM 5%–95% Band",
         )
     )
-    fig_fan.add_trace(go.Scatter(x=days, y=g50, mode="lines", line=dict(color=SLATE, width=2, dash="dash"), name="GBM Median"))
-    fig_fan.add_trace(go.Scatter(x=days, y=h50, mode="lines", line=dict(color=NAVY, width=2.8), name="HMM Median"))
+    fig_fan.add_trace(go.Scatter(x=days, y=g50, mode="lines", line=dict(color=C_GBM, width=2, dash="dash"), name="GBM Median"))
+    fig_fan.add_trace(go.Scatter(x=days, y=h50, mode="lines", line=dict(color=C_HMM, width=2.8), name="HMM Median"))
     fig_fan.add_hline(
         y=barrier,
         line_dash="dot",
-        line_color=CRIMSON,
-        line_width=2,
+        line_color=C_ALERT,
+        line_width=2.2,
         annotation_text=f"{barrier_pct*100:.1f}% Downside Barrier ({barrier:,.0f})",
         annotation_position="bottom right",
+        annotation_font_color=C_ALERT,
     )
-    fig_fan.update_layout(
+    apply_adaptive_layout(
+        fig_fan,
         title=f"{horizon}-Day Forward Price Fan Chart — GBM vs. Two-State HMM (Origin: {origin_date})",
+        height=460,
         xaxis_title="Forward Trading Days",
         yaxis_title="Projected NIFTY 50 Close",
         hovermode="x unified",
-        template="plotly_white",
-        height=460,
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1, bgcolor="rgba(0,0,0,0)"),
     )
-    st.plotly_chart(fig_fan, use_container_width=True)
+    st.plotly_chart(fig_fan, use_container_width=True, theme="streamlit")
 
-    # If user uploaded a multi-week CSV, show live prospective scoring
     if uploaded_fc_df is not None and uploaded_metrics and uploaded_metrics["n_eligible"] > 0:
         st.subheader("Uploaded CSV — Prospective Backtest Score")
         m1, m2, m3, m4 = st.columns(4)
@@ -225,7 +252,7 @@ with tab1:
             delta=f"{uploaded_metrics['brier_skill_pct']:+.2f}% skill",
         )
 
-    # Download Summary Section (PDF + Markdown)
+    # Download Summary Section (Lazy PDF build keeps sliders fast & cloud boots snappy)
     st.divider()
     st.subheader("Download Executive Summary Report")
     forecast_info = {
@@ -249,25 +276,33 @@ with tab1:
     }
 
     md_bytes = build_markdown_summary(forecast_info, data["primary_eval"], data["prospective_eval"]).encode("utf-8")
-    fan_png = render_fan_chart_png(s0, barrier, int(horizon), gbm_paths, hmm_paths, origin_date)
-    oos_png = render_oos_comparison_png(data["oos_df"]) if data["oos_df"] is not None else None
-    pdf_bytes = build_pdf_report(forecast_info, data["primary_eval"], fan_png=fan_png, oos_png=oos_png)
 
     dl1, dl2 = st.columns(2)
-    dl1.download_button(
-        label="📄 Download PDF Report (Summary + Graphs)",
-        data=pdf_bytes,
-        file_name=f"nifty50_risk_report_{origin_date}.pdf",
-        mime="application/pdf",
-        use_container_width=True,
-    )
-    dl2.download_button(
-        label="📝 Download Markdown Summary (.md)",
-        data=md_bytes,
-        file_name=f"nifty50_risk_summary_{origin_date}.md",
-        mime="text/markdown",
-        use_container_width=True,
-    )
+    with dl1:
+        if st.button("📄 Generate PDF Report (Summary + Graphs)", use_container_width=True):
+            with st.spinner("Rendering print-ready PDF with high-DPI charts..."):
+                fan_png = render_fan_chart_png(s0, barrier, int(horizon), gbm_paths, hmm_paths, origin_date)
+                oos_png = get_cached_oos_png(data["oos_df"]) if data["oos_df"] is not None else None
+                st.session_state["pdf_bytes"] = build_pdf_report(
+                    forecast_info, data["primary_eval"], fan_png=fan_png, oos_png=oos_png
+                )
+                st.session_state["pdf_name"] = f"nifty50_risk_report_{origin_date}.pdf"
+        if "pdf_bytes" in st.session_state:
+            st.download_button(
+                label="⬇️ Click to Save PDF",
+                data=st.session_state["pdf_bytes"],
+                file_name=st.session_state["pdf_name"],
+                mime="application/pdf",
+                use_container_width=True,
+            )
+    with dl2:
+        st.download_button(
+            label="📝 Download Markdown Summary (.md)",
+            data=md_bytes,
+            file_name=f"nifty50_risk_summary_{origin_date}.md",
+            mime="text/markdown",
+            use_container_width=True,
+        )
 
 # ===========================================================================
 # TAB 2: Model Comparison & Backtest
@@ -297,14 +332,14 @@ with tab2:
         )
         max_lim = max(0.55, float(cal["mean_pred"].max()) * 1.15, float(oos_df["p_gbm"].mean()) * 1.2)
         fig_cal = go.Figure()
-        fig_cal.add_trace(go.Scatter(x=[0, max_lim], y=[0, max_lim], mode="lines", line=dict(color=SLATE, dash="dash"), name="Perfect Calibration (45°)"))
+        fig_cal.add_trace(go.Scatter(x=[0, max_lim], y=[0, max_lim], mode="lines", line=dict(color=C_GBM, dash="dash"), name="Perfect Calibration (45°)"))
         fig_cal.add_trace(
             go.Scatter(
                 x=cal["mean_pred"],
                 y=cal["emp_rate"],
                 mode="lines+markers",
-                marker=dict(size=9, color=NAVY),
-                line=dict(color=NAVY, width=2.2),
+                marker=dict(size=9, color=C_HMM),
+                line=dict(color=C_HMM, width=2.4),
                 text=[f"n = {c} origins" for c in cal["count"]],
                 name="Two-State HMM (8 Quantile Bins)",
             )
@@ -314,26 +349,33 @@ with tab2:
                 x=[float(oos_df["p_gbm"].mean())],
                 y=[float(oos_df["realised_crossing"].mean())],
                 mode="markers",
-                marker=dict(size=13, symbol="diamond", color=CRIMSON),
+                marker=dict(size=13, symbol="diamond", color=C_ALERT),
                 name="GBM Constant Forecast",
             )
         )
-        fig_cal.update_layout(
+        apply_adaptive_layout(
+            fig_cal,
+            height=430,
             xaxis_title="Mean Predicted Crossing Probability",
             yaxis_title="Observed Crossing Frequency",
-            template="plotly_white",
-            height=430,
+            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1, bgcolor="rgba(0,0,0,0)"),
         )
-        st.plotly_chart(fig_cal, use_container_width=True)
+        st.plotly_chart(fig_cal, use_container_width=True, theme="streamlit")
 
     if data["sensitivity_summary"] is not None:
         sens_df = data["sensitivity_summary"]
         st.markdown("#### Pre-Specified Sensitivity Grid (GBM vs. HMM Brier Score)")
         fig_sens = go.Figure()
-        fig_sens.add_trace(go.Bar(x=sens_df["Scenario"], y=sens_df["BS (GBM)"], name="GBM Brier Score", marker_color=SLATE))
-        fig_sens.add_trace(go.Bar(x=sens_df["Scenario"], y=sens_df["BS (HMM)"], name="HMM Brier Score", marker_color=NAVY))
-        fig_sens.update_layout(barmode="group", yaxis_title="Brier Score (Lower is Better)", template="plotly_white", height=380)
-        st.plotly_chart(fig_sens, use_container_width=True)
+        fig_sens.add_trace(go.Bar(x=sens_df["Scenario"], y=sens_df["BS (GBM)"], name="GBM Brier Score", marker_color=C_GBM))
+        fig_sens.add_trace(go.Bar(x=sens_df["Scenario"], y=sens_df["BS (HMM)"], name="HMM Brier Score", marker_color=C_HMM))
+        apply_adaptive_layout(
+            fig_sens,
+            height=380,
+            barmode="group",
+            yaxis_title="Brier Score (Lower is Better)",
+            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1, bgcolor="rgba(0,0,0,0)"),
+        )
+        st.plotly_chart(fig_sens, use_container_width=True, theme="streamlit")
         st.dataframe(sens_df, use_container_width=True, hide_index=True)
 
 # ===========================================================================
@@ -347,25 +389,27 @@ with tab3:
         cutoff = pd.Timestamp(config["test_start"])
 
         fig_reg = make_subplots(
-            rows=2, cols=1, shared_xaxes=True, vertical_spacing=0.07, row_heights=[0.6, 0.4],
+            rows=2, cols=1, shared_xaxes=True, vertical_spacing=0.08, row_heights=[0.6, 0.4],
             subplot_titles=("NIFTY 50 Closing Level", "Causal Filtered High-Volatility Probability P(Z_t = 2 | r_1:t)"),
         )
-        fig_reg.add_trace(go.Scatter(x=fdf["Date"], y=fdf["Close"], line=dict(color=NAVY, width=1.5), name="NIFTY 50 Close"), row=1, col=1)
+        fig_reg.add_trace(go.Scatter(x=fdf["Date"], y=fdf["Close"], line=dict(color=C_HMM, width=1.6), name="NIFTY 50 Close"), row=1, col=1)
         fig_reg.add_trace(
             go.Scatter(
                 x=fdf["Date"],
                 y=fdf["filtered_state_2_probability"],
                 fill="tozeroy",
-                fillcolor="rgba(192, 57, 43, 0.25)",
-                line=dict(color=CRIMSON, width=1.2),
+                fillcolor="rgba(248, 113, 113, 0.28)",
+                line=dict(color=C_ALERT, width=1.3),
                 name="P(High-Vol)",
             ),
             row=2,
             col=1,
         )
-        fig_reg.add_vline(x=cutoff, line_dash="dash", line_color=TEAL, line_width=1.6)
-        fig_reg.update_layout(height=560, template="plotly_white", hovermode="x unified", showlegend=False)
-        st.plotly_chart(fig_reg, use_container_width=True)
+        fig_reg.add_vline(x=cutoff, line_dash="dash", line_color=C_ACCENT, line_width=1.8)
+        apply_adaptive_layout(fig_reg, height=560, hovermode="x unified", showlegend=False)
+        fig_reg.update_xaxes(gridcolor=C_GRID)
+        fig_reg.update_yaxes(gridcolor=C_GRID)
+        st.plotly_chart(fig_reg, use_container_width=True, theme="streamlit")
 
     if data["oos_df"] is not None:
         oos_df = data["oos_df"]
@@ -375,21 +419,22 @@ with tab3:
                 x=oos_df["origin_date"],
                 y=oos_df["realised_crossing"] * 0.65,
                 fill="tozeroy",
-                fillcolor="rgba(192, 57, 43, 0.14)",
+                fillcolor="rgba(248, 113, 113, 0.20)",
                 line=dict(width=0),
                 name="Realised 5% Crossing Window",
             )
         )
-        fig_oos.add_trace(go.Scatter(x=oos_df["origin_date"], y=oos_df["p_gbm"], line=dict(color=SLATE, dash="dash", width=1.8), name="GBM Baseline"))
-        fig_oos.add_trace(go.Scatter(x=oos_df["origin_date"], y=oos_df["p_hmm"], line=dict(color=NAVY, width=1.8), name="Two-State HMM"))
-        fig_oos.update_layout(
+        fig_oos.add_trace(go.Scatter(x=oos_df["origin_date"], y=oos_df["p_gbm"], line=dict(color=C_GBM, dash="dash", width=1.8), name="GBM Baseline"))
+        fig_oos.add_trace(go.Scatter(x=oos_df["origin_date"], y=oos_df["p_hmm"], line=dict(color=C_HMM, width=2.0), name="Two-State HMM"))
+        apply_adaptive_layout(
+            fig_oos,
             title="Out-of-Sample 20-Day 5% Downside Probabilities vs. Realised Events",
-            yaxis_title="Predicted Probability",
-            template="plotly_white",
-            hovermode="x unified",
             height=420,
+            yaxis_title="Predicted Probability",
+            hovermode="x unified",
+            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1, bgcolor="rgba(0,0,0,0)"),
         )
-        st.plotly_chart(fig_oos, use_container_width=True)
+        st.plotly_chart(fig_oos, use_container_width=True, theme="streamlit")
 
 # ===========================================================================
 # TAB 4: Visual Project Explainer
@@ -438,10 +483,11 @@ with tab4:
                 y=["From State 1 (Low-Vol)", "From State 2 (High-Vol)"],
                 text=np.round(P, 4),
                 texttemplate="%{text}",
-                colorscale="Blues",
+                textfont=dict(size=14),
+                colorscale="Teal",
                 zmin=0,
                 zmax=1,
             )
         )
-        fig_tm.update_layout(title="Fitted Markov Transition Matrix P", height=320, template="plotly_white")
-        st.plotly_chart(fig_tm, use_container_width=True)
+        apply_adaptive_layout(fig_tm, title="Fitted Markov Transition Matrix P", height=320)
+        st.plotly_chart(fig_tm, use_container_width=True, theme="streamlit")
